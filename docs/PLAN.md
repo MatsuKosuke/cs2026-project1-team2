@@ -1,0 +1,18 @@
+# Team 2 plan (deadline: Tue 22 Dec 24:00 JST, presentation Wed 23 Dec 13:00)
+
+| When | What is done | Who |
+|------|--------------|-----|
+| Wed 16 Dec (night) | Skeleton on `main`: data, `clean_data.py`, cleaning log, `visualize_data.py`, notebook runs, Q1 charts | Huang Yi |
+| Thu 17 Dec | Everyone has cloned, run `Restart -> Run All`, and replied "runs" in Discord | all |
+| Fri 18 Dec (L6, class) | First draft PRs: Q2 charts (`q2-season`), Q3 charts (`q3-daynight`). Slide template ready | Matsuzaki, Jiajun / Huang Yi |
+| Sun 20 Dec (night) | All charts final with message titles, merged to `main`. Finding + limit text for each Q in the notebook. Map draft | all |
+| Mon 21 Dec 21:00 | Slide draft complete. Online rehearsal (Discord voice), 15 min timed | all |
+| Tue 22 Dec 20:00 | `slides.pdf`, `README.md`, `AI_USAGE.md`, `CONTRIBUTIONS.md` final on `main`. **Each member submits the repo link on the course website** | all |
+| Tue 22 Dec 24:00 | Hard deadline (4 h buffer) | |
+| Wed 23 Dec 13:00 | Presentation: 15 min + 3 min Q&A | all |
+
+## Presentation order (every member speaks)
+1. Title, questions, story (Huang Yi) - 3 min
+2. Data, cleaning log, Q2 season (Matsuzaki) - 5 min
+3. Q3 day/night + weekday, map, limits, conclusion (Jiajun) - 5 min
+4. Contributions + AI slides (Huang Yi) - 1 min, then Q&A: each answers their own question
