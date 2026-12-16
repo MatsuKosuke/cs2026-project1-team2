@@ -151,6 +151,17 @@ def validate(slides: list[Slide]) -> list[str]:
             problems.append(f"[{s.src}] layout: chart needs a 'chart:' line")
         if re.search(r"\bcauses?\b|\bcaused\b", s.title, re.I):
             warnings.append(f"[{s.src}] the title says 'causes' - the lecture says write 'goes together' unless you can prove it")
+    # the two markdown files that become slides must still parse as tables
+    for fn, name in ((table_contributions, "CONTRIBUTIONS.md"), (table_ai, "AI_USAGE.md")):
+        try:
+            fn()
+        except SystemExit as e:
+            problems.append(f"[{name}] {e} - did a '|' get deleted?")
+    for sec in ("## Huang Yi", "## Kosuke Matsuzaki", "## Jiajun Li"):
+        txt = (ROOT / "AI_USAGE.md").read_text(encoding="utf-8")
+        block = txt.split(sec, 1)[1].split("\n## ", 1)[0] if sec in txt else ""
+        if any(line.rstrip().endswith(":**") for line in block.splitlines()):
+            warnings.append(f"[AI_USAGE.md] section '{sec[3:]}' still has empty lines - fill all five before the deadline")
     for w in warnings:
         print("WARNING", w)
     return problems
@@ -352,7 +363,7 @@ def main(argv):
     if problems:
         print("\n".join("ERROR " + p for p in problems))
         raise SystemExit(f"\n{len(problems)} problem(s). Fix them and run again.")
-    print(f"OK  {len(slides)} slides from {len(list(SLIDES_DIR.glob('*.md')))} files")
+    print(f"OK  {len(slides)} slides")
     if "--check" in argv:
         return
     prs = render(slides)
