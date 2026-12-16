@@ -7,8 +7,8 @@ AI is allowed in this course **if declared**. Each member fills in their own sec
 |---|---|
 | **Tools** | Claude (Anthropic, via the Claude app) - *add yours: ChatGPT / Copilot / Gemini, version* |
 | **Tasks** | code skeleton (`clean_data.py`, `visualize_data.py`), chart drafts, English/Japanese/Chinese translation of team messages, illustration prompts for slides |
-| **One prompt** | see below |
-| **AI was wrong** | see below (at least one per member) |
+| **One prompt** | "Inspect this USGS CSV: shape, dtypes, NaN per column, min/max, duplicates, event types, rows per year. Then write clean_data.py with a cleaning log and convert UTC to JST." (Huang Yi) |
+| **AI was wrong** | First chart title said "no clear long-term trend" although post-2011 counts are visibly higher; we rewrote it to what the numbers show. *(each member adds one)* |
 | **We checked** | row counts before/after every cleaning step; UTC->JST conversion on 5 rows by hand; every chart axis starts at 0; every title number re-computed with `value_counts()` |
 
 ---
