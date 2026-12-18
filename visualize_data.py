@@ -148,7 +148,8 @@ def _select_by_magnitude(df, filename, min_magnitude, exclude_2011=False):
 def plot_counts_by_season(
     df, filename="q2_counts_by_season.png",
     min_magnitude=None,
-    exclude_2011=False
+    exclude_2011=False,
+    title=None
 ):
     """Plot earthquake counts by season."""
 
@@ -166,10 +167,11 @@ def plot_counts_by_season(
     busiest_seasons = counts[counts == max_count].index.tolist()
     season_names = ", ".join(busiest_seasons)
 
-    title = (
-        f"Highest seasonal count: {max_count:,} earthquakes "
-        f"({season_names}, M>={threshold:g})"
-    )
+    if title is None:
+        title = (
+            f"Highest seasonal count: {max_count:,} earthquakes "
+            f"({season_names}, M>={threshold:g})"
+        )
 
     return bar_chart(
         counts,
@@ -190,7 +192,8 @@ def plot_counts_by_season(
 def plot_season_share_by_year(
     df, filename="q2_season_share_by_year.png",
     min_magnitude=None,
-    exclude_2011=False
+    exclude_2011=False,
+    title=None
 ):
     """Plot seasonal shares of earthquakes for each year."""
 
@@ -216,10 +219,12 @@ def plot_season_share_by_year(
     leaders = shares.eq(shares.max(axis=1), axis=0).sum()
     top_season = leaders.idxmax()
 
-    title = (
-        f"{top_season} leads in {leaders[top_season]} of "
-        f"{(totals > 0).sum()} years (including ties, M>={threshold:g})"
-    )
+    if title is None:
+        title = (
+            f"{top_season} leads in {leaders[top_season]} of "
+            f"{(totals > 0).sum()} years "
+            f"(including ties, M>={threshold:g})"
+        )
 
     fig, ax = plt.subplots(figsize=(11, 5))
     bottom = pd.Series(0.0, index=shares.index)
