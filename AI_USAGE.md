@@ -21,11 +21,12 @@ AI is allowed in this course **if declared**. Each member fills in their own sec
 - **What I checked myself:** ran the notebook Restart -> Run All; counted rows after each step (16,792 -> 16,787); confirmed the 5 removed rows are `type == "nuclear explosion"`; checked 2011 count (3,757 in JST vs 3,754 in UTC - the difference is events near midnight UTC).
 
 ## Kosuke Matsuzaki
-- **Tool / version:**
-- **What AI did:**
-- **One real prompt:**
-- **AI was wrong:**
-- **What I checked myself:**
+- **Tool / version:** ChatGPT (OpenAI), GPT-6 Luna, Dec 2026
+- **What AI did:** Helped translate team messages and slides, assisted with coding, explained Git operations, and helped organize the workflow.
+- **One real prompt:** '現在，添付のようにデータの可視化のためのコードを作成しています．この中に加える想定で，季節ごとの地震の回数を数える関数を，以下の書き始めに従って作ってみてください．関数以外に必要なものがあればそれも生成してほしいですが，私があとで修正できるよう，すべての部分に対して意味を教えてください．
+def plot_counts_by_season(df, filename="q2_counts_by_season.png"):'
+- **AI was wrong:** The initial code combined counting and plotting in one function. I noticed this when reviewing the code and asked AI to separate the two functions.
+- **What I checked myself:** Error-free execution of `notebook.ipynb` with Restart → Run All; agreement between the total seasonal count (16,787) and the cleaned dataset size (16,792 minus 5 removed rows); exclusion of all 2011 records when requested; and bar chart y-axes starting at zero.
 
 ## Jiajun Li
 - **Tool / version:**
