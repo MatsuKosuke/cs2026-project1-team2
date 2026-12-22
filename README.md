@@ -53,3 +53,35 @@ slides.pdf           the presentation (built by build_slides.py before the deadl
 - `main` is always runnable. Work on a branch (`q2-season`, `q3-daynight`, `slides`), open a Pull Request, another member merges.
 - Chart rules: title = the message (with a number), labels with units, bars from 0, one highlight colour, same colour for the same group everywhere.
 - Every chart function lives in `visualize_data.py` and saves a PNG into `figures/`.
+
+# Earthquake Analysis — Q3: Day/Night, Weekday & Seasonal Distribution
+
+Analysis of earthquake occurrences in and around Japan, focusing on **temporal patterns** (time of day, day of week, season) and their **spatial distribution** by season. Built as part of a group data-analysis project.
+
+---
+
+## Data
+
+- **Source**: [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/) — earthquake catalog exported as `query.csv`
+- **Region**: Japan and surrounding areas (Honshu, Hokkaido, Kyushu, Shikoku, Okinawa, Kuril Islands, Korean Peninsula, etc.)
+- **Magnitude range**: 4.5 ≤ M < 10
+- **Timestamps**: originally UTC; converted to **JST (Asia/Tokyo)** for all temporal analysis
+- **Required columns**: `time`, `latitude`, `longitude`, `mag`
+
+Place `query.csv` in the same directory as the notebook before running.
+
+---
+
+## Environment
+
+| Package | Purpose |
+|---|---|
+| `pandas` | Data loading and manipulation |
+| `numpy` | Numeric operations |
+| `matplotlib` | Plotting |
+| `cartopy` | Map rendering (coastlines, borders, projections) |
+
+Install:
+
+```bash
+pip install pandas numpy matplotlib cartopy
