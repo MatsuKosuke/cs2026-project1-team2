@@ -260,3 +260,90 @@ if __name__ == "__main__":
     plot_counts_by_year(df)
     plot_counts_by_year_excluding_2011(df)
     print("saved to", FIG_DIR)
+
+
+# ---------------------------------------------------------------------------
+# Q3 - day/night, weekday, hour, and the season map  (owner: Jiajun Li)
+# All functions take the df returned by clean_data.load_clean(); the columns
+# day_night / weekday / hour / season / mag_class already exist there.
+# ---------------------------------------------------------------------------
+
+def plot_counts_by_day_night(df: pd.DataFrame, min_magnitude=4.5, filename=None):
+    """Q3: day (06-18 JST) vs night. Run it twice: min_magnitude=4.5 and 5.5.
+    The title is computed from the numbers, so it stays honest whatever they are."""
+    d = df[df["mag"] >= min_magnitude]
+    counts = d["day_night"].value_counts().reindex(["Day (06-18 JST)", "Night (18-06 JST)"])
+    day, night = int(counts.iloc[0]), int(counts.iloc[1])
+    more_pct = (night - day) / day * 100
+    if abs(more_pct) < 5:
+        title = f"M>={min_magnitude}: day and night are equal ({day:,} vs {night:,})"
+        hl = list(counts.index)
+    else:
+        who = "Night" if more_pct > 0 else "Day"
+        title = f"M>={min_magnitude}: {who} has {abs(more_pct):.0f}% more recorded earthquakes ({day:,} day vs {night:,} night)"
+        hl = counts.index[1] if more_pct > 0 else counts.index[0]
+    filename = filename or f"q3_day_night_M{str(min_magnitude).replace('.', '')}.png"
+    return bar_chart(counts, title, "Time of day (JST)", highlight=hl,
+                     note=f"Source: USGS ComCat 2000-2025, M>={min_magnitude}, times converted to JST. Day = 06:00-17:59.",
+                     filename=filename)
+
+
+def plot_counts_by_weekday(df: pd.DataFrame, exclude_2011=False, filename=None):
+    """Q3: Monday to Sunday. Run with and without 2011 (the Tohoku aftershocks fall on a few days)."""
+    d = df[df["year"] != 2011] if exclude_2011 else df
+    counts = d["weekday"].value_counts().sort_index()
+    spread = (counts.max() - counts.min()) / counts.mean() * 100
+    tag = "without 2011" if exclude_2011 else "2000-2025"
+    title = (f"Weekdays {tag}: {counts.min():,} ({counts.idxmin()}) to {counts.max():,} ({counts.idxmax()}) - "
+             f"a {spread:.0f}% spread, no weekly rhythm")
+    filename = filename or ("q3_weekday_no2011.png" if exclude_2011 else "q3_weekday.png")
+    return bar_chart(counts, title, "Day of week (JST)", highlight=[counts.idxmax(), counts.idxmin()],
+                     note="Source: USGS ComCat, M>=4.5, JST. Earthquakes cluster (aftershocks), so day-to-day counts are not independent.",
+                     filename=filename)
+
+
+def plot_counts_by_hour(df: pd.DataFrame, filename="q3_hour.png"):
+    """Q3 extra: 24 bars, one per hour of day."""
+    counts = df["hour"].value_counts().sort_index()
+    title = (f"Every hour sees {counts.min():,}-{counts.max():,} earthquakes - "
+             f"no busy hour and no quiet hour")
+    return bar_chart(counts, title, "Hour of day (JST)",
+                     note="Source: USGS ComCat 2000-2025, M>=4.5, JST.", filename=filename)
+
+
+# rough region boxes (lon_min, lon_max, lat_min, lat_max) - for orientation only
+REGIONS = {
+    "Hokkaido": (139.0, 146.0, 41.5, 45.5), "Tohoku": (139.0, 142.5, 37.0, 41.5),
+    "Kanto": (138.5, 141.0, 34.5, 37.0),    "Chubu": (136.0, 138.5, 35.0, 37.5),
+    "Kinki": (134.5, 136.0, 33.5, 35.5),    "Chugoku": (131.0, 134.5, 34.0, 35.5),
+    "Shikoku": (132.0, 134.5, 32.5, 34.0),  "Kyushu": (129.0, 132.0, 31.0, 34.0),
+}
+
+
+def plot_map_by_season(df: pd.DataFrame, filename="map_by_season.png"):
+    """2x2 scatter maps (lon/lat), one per season, colour = magnitude class.
+    Plain matplotlib: the points themselves draw the shape of the Japan trench."""
+    from clean_data import SEASON_ORDER
+    fig, axes = plt.subplots(2, 2, figsize=(11, 10), sharex=True, sharey=True)
+    for ax, season in zip(axes.ravel(), SEASON_ORDER):
+        sub = df[df["season"] == season]
+        for cls, color in MAG_COLORS.items():
+            s = sub[sub["mag_class"] == cls]
+            ax.scatter(s["longitude"], s["latitude"], s=6 if cls.startswith("Minor") else 14,
+                       alpha=0.35 if cls.startswith("Minor") else 0.8, color=color, lw=0, label=cls)
+        for name, (x0, x1, y0, y1) in REGIONS.items():
+            ax.plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color="#555", lw=0.6, ls="--", alpha=0.6)
+            ax.text((x0 + x1) / 2, y1 + 0.15, name, ha="center", va="bottom", fontsize=7, color="#555")
+        ax.set_xlim(122, 150); ax.set_ylim(24, 46); ax.set_aspect("equal")
+        ax.set_title(f"{season}  (n = {len(sub):,})", loc="left", fontsize=12)
+        ax.grid(alpha=0.2)
+    for ax in axes[1]: ax.set_xlabel("Longitude (°E)")
+    for ax in axes[:, 0]: ax.set_ylabel("Latitude (°N)")
+    handles, labels_ = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels_, loc="lower center", ncol=3, frameon=False, markerscale=2.5,
+               bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("The same places shake in every season - earthquake locations by season, 2000-2025 (M>=4.5)",
+                 x=0.02, ha="left", fontsize=14, fontweight="bold")
+    fig.tight_layout(rect=[0, 0.03, 1, 0.97])
+    fig.savefig(FIG_DIR / filename)
+    return fig

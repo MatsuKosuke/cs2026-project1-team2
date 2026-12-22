@@ -9,8 +9,10 @@
 notes: Jiajun, 1 minute.
 
 # Conclusion: the earthquake god has no schedule - so be ready all the time
-- TODO Jiajun: one sentence per question (Q1 / Q2 / Q3) with its number
-- Practical message: no safe season, no safe hour, no safe weekday
+- Q1 (year): 2011 was 7x a normal year; otherwise no steady trend.
+- Q2 (season): spring has the most (33%), but mostly because of 2011; without 2011 the seasons are close.
+- Q3 (time of day): night shows 11% more *recorded* quakes, but only small ones - a sensor effect, not a schedule.
+- Practical message: no safe season, no safe hour, no safe weekday - be ready all the time.
 notes: Jiajun, 1 minute.
 
 # What we learned
