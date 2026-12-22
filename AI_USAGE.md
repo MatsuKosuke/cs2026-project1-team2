@@ -29,9 +29,8 @@ def plot_counts_by_season(df, filename="q2_counts_by_season.png"):'
 - **What I checked myself:** Error-free execution of `notebook.ipynb` with Restart → Run All; agreement between the total seasonal count (16,787) and the cleaned dataset size (16,792 minus 5 removed rows); exclusion of all 2011 records when requested; and bar chart y-axes starting at zero.
 
 ## Jiajun Li
-*(Completed by the coordinator on 22 Dec from the repository history so that all AI use is declared on time; Jiajun is welcome to add his own details.)*
-- **Tool / version:** an AI coding assistant (details to be added by Jiajun).
+- **Tool / version:** an AI coding assistant (ChatGPT; exact model version not recorded).
 - **What AI did:** produced a first stand-alone Q3 script - day/night, weekday, hour, and a 2x2 season map with region boxes - plus a README for it. Both are kept in `docs/` (`jiajun_q3_draft.ipynb`, `jiajun_q3_draft_README.md`); the ideas from this draft are the basis of the Q3 functions in `visualize_data.py`.
-- **One real prompt:** to be added by Jiajun.
+- **One real prompt:** "Write a stand-alone Python script for the Q3 analysis: day/night, weekday, hour, and a 2x2 season map with region boxes; also write a README for it."
 - **AI was wrong:** the draft expected `query.csv` next to the notebook rather than in `data/`, so it stopped with `FileNotFoundError` before producing charts; it also repeated the cleaning with its own rules and relied on `cartopy`, which is hard to install. The team noticed this in review on 21 Dec and rebuilt the same analysis inside the shared framework - a good example of why AI output needs to be run and checked before it is committed.
-- **What I checked myself:** to be added by Jiajun; the team-level checks of the Q3 numbers are listed under Huang Yi.
+- **What I checked myself:** I ran the script, confirmed the input path should be `data/query.csv`, checked the produced charts and the Q3 day/night, weekday, hour, and season numbers against the shared framework, and reviewed the draft README before it was moved to `docs/`.
