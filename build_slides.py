@@ -56,6 +56,10 @@ THEME = {
     "accent2": RGBColor(0x2E, 0x5E, 0x8C),     # = viz.LINE
     "band": RGBColor(0xF4, 0xF4, 0xF4),
     "title_size": 28, "body_size": 18, "small_size": 13,
+    "section_title_size": 48, "section_sub_size": 28,
+    "line_spacing": 1.25,        # within a bullet
+    "para_space_pt": 14,         # between bullets
+    "decor": True,               # small geometric shapes on the edges
 }
 SLIDE_W, SLIDE_H = Inches(13.333), Inches(7.5)      # 16:9
 MARGIN = Inches(0.6)
@@ -233,7 +237,7 @@ def _text(frame, text, size, color=None, bold=False, align=None):
 
 
 def add_title(slide, title, top=MARGIN, size=None, color=None):
-    box = slide.shapes.add_textbox(MARGIN, top, SLIDE_W - 2 * MARGIN, Inches(1.2))
+    box = slide.shapes.add_textbox(MARGIN, top, SLIDE_W - 2 * MARGIN - Inches(1.0), Inches(1.2))
     tf = box.text_frame
     tf.word_wrap = True
     _text(tf, title, size or THEME["title_size"], color or THEME["ink"], bold=True)
@@ -253,7 +257,8 @@ def add_bullets(slide, bullets, left, top, width, height, size=None):
             r2 = p.add_run(); r2.text = rest; r2.font.size = Pt(size or THEME["body_size"]); r2.font.name = THEME["font"]
         else:
             p.text = "• " + b
-        p.space_after = Pt(8)
+        p.space_after = Pt(THEME["para_space_pt"])
+        p.line_spacing = THEME["line_spacing"]
     return box
 
 
@@ -283,10 +288,33 @@ def add_table(slide, rows, left, top, width, height, size=None):
     return shape
 
 
-def add_footer(slide, n, total):
-    box = slide.shapes.add_textbox(MARGIN, SLIDE_H - Inches(0.45), SLIDE_W - 2 * MARGIN, Inches(0.3))
+def _shape(slide, kind, left, top, w, h, color, rot=0):
+    """kind: 1 = rectangle, 9 = oval, 5 = rounded rectangle, 7 = triangle (MSO_SHAPE ids)."""
+    sh = slide.shapes.add_shape(kind, left, top, w, h)
+    sh.fill.solid(); sh.fill.fore_color.rgb = color; sh.line.fill.background()
+    sh.rotation = rot
+    sh.shadow.inherit = False
+    return sh
+
+
+def add_decor(slide, variant=0):
+    """Two small accents on the edges; the middle of the slide stays white."""
+    if not THEME["decor"]:
+        return
+    A, B, G = THEME["accent"], THEME["accent2"], THEME["band"]
+    # top-left: three stacked bars (like the chart's bars)
+    _shape(slide, 1, 0, 0, Inches(0.12), Inches(1.6), A)
+    _shape(slide, 1, Inches(0.2), 0, Inches(0.12), Inches(1.0), B)
+    _shape(slide, 1, Inches(0.4), 0, Inches(0.12), Inches(0.55), G)
+    # bottom-right: two circles
+    _shape(slide, 9, SLIDE_W - Inches(1.05), SLIDE_H - Inches(1.05), Inches(0.55), Inches(0.55), G)
+    _shape(slide, 9, SLIDE_W - Inches(0.7), SLIDE_H - Inches(0.7), Inches(0.3), Inches(0.3), A)
+
+
+def add_footer(slide, n, total, color=None):
+    box = slide.shapes.add_textbox(MARGIN, SLIDE_H - Inches(0.45), SLIDE_W - 2 * MARGIN - Inches(1.2), Inches(0.3))
     _text(box.text_frame, f"Team 2 · The Earthquake God's Daily Routine · {n}/{total}",
-          THEME["small_size"] - 2, THEME["muted"], align=PP_ALIGN.RIGHT)
+          THEME["small_size"] - 2, color or THEME["muted"], align=PP_ALIGN.RIGHT)
 
 
 def set_notes(slide, notes):
@@ -305,6 +333,7 @@ def render(slides: list[Slide]) -> Presentation:
         layout = s.layout or ("table" if s.table else "chart" if s.chart else "text")
 
         if layout == "title":
+            add_decor(sl)
             band = sl.shapes.add_shape(1, 0, 0, SLIDE_W, Inches(0.35))
             band.fill.solid(); band.fill.fore_color.rgb = THEME["accent"]; band.line.fill.background()
             add_title(sl, s.title, top=Inches(2.4), size=40, color=THEME["ink"])
@@ -316,23 +345,26 @@ def render(slides: list[Slide]) -> Presentation:
         elif layout == "section":
             bg = sl.shapes.add_shape(1, 0, 0, SLIDE_W, SLIDE_H)
             bg.fill.solid(); bg.fill.fore_color.rgb = THEME["accent2"]; bg.line.fill.background()
-            add_title(sl, s.title, top=Inches(3.0), size=36, color=THEME["bg"])
+            add_title(sl, s.title, top=Inches(2.6), size=THEME["section_title_size"], color=THEME["bg"])
             if s.bullets:
-                add_bullets(sl, s.bullets, MARGIN, Inches(4.2), SLIDE_W - 2 * MARGIN, Inches(2), size=20)
+                add_bullets(sl, s.bullets, MARGIN, Inches(4.1), SLIDE_W - 2 * MARGIN, Inches(2.2),
+                            size=THEME["section_sub_size"])
                 for p in sl.shapes[-1].text_frame.paragraphs:
                     for r in p.runs: r.font.color.rgb = THEME["bg"]
             if s.image:
                 add_picture_fit(sl, ASSET_DIR / s.image, SLIDE_W - Inches(3.4), Inches(0.8), Inches(2.6), Inches(2.6))
 
         elif layout == "chart":
+            add_decor(sl)
             add_title(sl, s.title)
             img_w = Inches(7.6) if s.bullets else SLIDE_W - 2 * MARGIN
             add_picture_fit(sl, FIG_DIR / s.chart, MARGIN, Inches(1.7), img_w, Inches(5.0))
             if s.bullets:
-                add_bullets(sl, s.bullets, MARGIN + img_w + Inches(0.3), Inches(1.8),
-                            SLIDE_W - 2 * MARGIN - img_w - Inches(0.3), Inches(5.0), size=16)
+                add_bullets(sl, s.bullets, MARGIN + img_w + Inches(0.3), Inches(1.9),
+                            SLIDE_W - 2 * MARGIN - img_w - Inches(0.3), Inches(5.0), size=17)
 
         elif layout == "table":
+            add_decor(sl)
             add_title(sl, s.title)
             rows = {"cleaning": table_cleaning, "contributions": table_contributions, "ai": table_ai}[s.table]()
             row_h = Inches(0.62) if s.table == "cleaning" else Inches(0.75)
@@ -342,14 +374,15 @@ def render(slides: list[Slide]) -> Presentation:
                             SLIDE_W - 2 * MARGIN, Inches(1.2), size=14)
 
         else:  # text
+            add_decor(sl)
             add_title(sl, s.title)
             bullets = s.bullets or ["TODO - this slide has no content yet (" + s.src + ")"]
             width = SLIDE_W - 2 * MARGIN - (Inches(3.4) if s.image else 0)
-            add_bullets(sl, bullets, MARGIN, Inches(1.8), width, Inches(5))
+            add_bullets(sl, bullets, MARGIN, Inches(1.9), width, Inches(5), size=20)
             if s.image:
                 add_picture_fit(sl, ASSET_DIR / s.image, SLIDE_W - MARGIN - Inches(3), Inches(2), Inches(3), Inches(3))
 
-        add_footer(sl, n, total)
+        add_footer(sl, n, total, color=THEME["bg"] if layout == "section" else None)
         set_notes(sl, s.notes)
     return prs
 

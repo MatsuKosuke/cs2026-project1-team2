@@ -16,7 +16,7 @@ notes: Jiajun, 1 minute.
 notes: Jiajun, 1 minute.
 
 # What we learned
-- About earthquakes: TODO
+- About earthquakes: they keep no schedule - no safe season, hour or weekday - so be ready every day; and 'more recorded' is not 'more happened'.
 - About data: look first; keep a cleaning log; convert time zones before counting; one chart, one message
 - About teamwork: one repo, one branch per person, slides built from text files so nobody waits
 notes: Huang Yi, 30 seconds.
